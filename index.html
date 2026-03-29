@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🫃 Digestion Simulator</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Comic Sans MS', cursive, sans-serif;
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px;
+      color: #fff;
+    }
+    h1 { font-size: 2.2em; margin-bottom: 5px; text-shadow: 2px 2px 4px rgba(0,0,0,0.5); }
+    .subtitle { color: #aaa; margin-bottom: 20px; font-size: 0.9em; }
+    
+    .game-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 15px;
+      width: 100%;
+      max-width: 800px;
+    }
+    
+    .food-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+      margin-bottom: 10px;
+    }
+    .food-btn {
+      padding: 12px 20px;
+      font-size: 1.1em;
+      border: none;
+      border-radius: 15px;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-family: inherit;
+      background: linear-gradient(145deg, #667eea, #764ba2);
+      color: white;
+      box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+    }
+    .food-btn:hover { transform: scale(1.1); box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6); }
+    .food-btn:active { transform: scale(0.95); }
+    
+    .digestive-track {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      width: 100%;
+      position: relative;
+    }
+    
+    .organ {
+      background: linear-gradient(145deg, #2d2d44, #1f1f35);
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.4);
+      border: 3px solid #3d3d5c;
+      min-height: 140px;
+      position: relative;
+      overflow: hidden;
+    }
+    .organ h2 {
+      font-size: 1.3em;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .organ-content {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      min-height: 60px;
+    }
+    
+    .food-item {
+      padding: 8px 14px;
+      border-radius: 12px;
+      font-size: 1em;
+      cursor: default;
+      animation: bounceIn 0.5s ease;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    @keyframes bounceIn {
+      0% { transform: scale(0); opacity: 0; }
+      50% { transform: scale(1.2); }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    @keyframes digest {
+      0% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(0.8) rotate(10deg); }
+      100% { transform: scale(0) rotate(20deg); opacity: 0; }
+    }
+    .digesting { animation: digest 1s forwards; }
+    
+    .arrow {
+      text-align: center;
+      font-size: 2em;
+      color: #667eea;
+      text-shadow: 0 0 10px rgba(102, 126, 234, 0.5);
+    }
+    
+    .status-bar {
+      background: linear-gradient(145deg, #2d2d44, #1f1f35);
+      border-radius: 15px;
+      padding: 15px 25px;
+      border: 2px solid #3d3d5c;
+      text-align: center;
+    }
+    .status-bar h3 { color: #667eea; margin-bottom: 8px; }
+    .progress-fill {
+      height: 20px;
+      background: #1a1a2e;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .progress-fill div {
+      height: 100%;
+      background: linear-gradient(90deg, #667eea, #764ba2, #f093fb);
+      border-radius: 10px;
+      transition: width 0.5s;
+      width: 0%;
+    }
+    
+    .nutrients {
+      display: flex;
+      gap: 15px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+    .nutrient {
+      background: linear-gradient(145deg, #3d3d5c, #2d2d44);
+      padding: 8px 15px;
+      border-radius: 20px;
+      font-size: 0.9em;
+    }
+    .nutrient span { color: #f093fb; }
+    
+    .info {
+      background: rgba(102, 126, 234, 0.2);
+      border-radius: 15px;
+      padding: 15px;
+      margin-top: 10px;
+      font-size: 0.85em;
+      color: #ccc;
+      text-align: center;
+      max-width: 600px;
+    }
+    
+    #resetBtn {
+      margin-top: 15px;
+      padding: 10px 25px;
+      font-size: 1em;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      background: #e74c3c;
+      color: white;
+      font-family: inherit;
+      transition: all 0.2s;
+    }
+    #resetBtn:hover { transform: scale(1.05); background: #c0392b; }
+  </style>
+</head>
+<body>
+  <h1>🫃 Digestion Simulator</h1>
+  <p class="subtitle">See how your food gets digested! Pick some food to eat.</p>
+  
+  <div class="game-container">
+    <div class="food-buttons">
+      <button class="food-btn" onclick="eatFood('🍎 Apple', '#e74c3c')">🍎 Apple</button>
+      <button class="food-btn" onclick="eatFood('🍔 Burger', '#e67e22')">🍔 Burger</button>
+      <button class="food-btn" onclick="eatFood('🥕 Carrot', '#e67e22')">🥕 Carrot</button>
+      <button class="food-btn" onclick="eatFood('🍞 Bread', '#f39c12')">🍞 Bread</button>
+      <button class="food-btn" onclick="eatFood('🥚 Egg', '#f1c40f')">🥚 Egg</button>
+      <button class="food-btn" onclick="eatFood('🍌 Banana', '#f1c40f')">🍌 Banana</button>
+      <button class="food-btn" onclick="eatFood('🥛 Milk', '#3498db')">🥛 Milk</button>
+      <button class="food-btn" onclick="eatFood('🍬 Candy', '#9b59b6')">🍬 Candy</button>
+    </div>
+    
+    <div class="digestive-track">
+      <div class="organ" id="mouth">
+        <h2>👄 Mouth</h2>
+        <div class="organ-content" id="mouth-content"></div>
+      </div>
+      <div class="arrow">⬇️</div>
+      <div class="organ" id="stomach">
+        <h2>🫃 Stomach</h2>
+        <div class="organ-content" id="stomach-content"></div>
+      </div>
+      <div class="arrow">⬇️</div>
+      <div class="organ" id="intestine">
+        <h2>🫄 Small Intestine</h2>
+        <div class="organ-content" id="intestine-content"></div>
+      </div>
+      <div class="arrow">⬇️</div>
+      <div class="organ" id="colon">
+        <h2>💩 Large Intestine (Colon)</h2>
+        <div class="organ-content" id="colon-content"></div>
+      </div>
+    </div>
+    
+    <div class="status-bar">
+      <h3>🍽️ Digestion Progress</h3>
+      <div class="progress-fill"><div id="progress"></div></div>
+      <div class="nutrients">
+        <div class="nutrient">⚡ Energy: <span id="energy">0</span>%</div>
+        <div class="nutrient">💪 Protein: <span id="protein">0</span>%</div>
+        <div class="nutrient">🥗 Vitamins: <span id="vitamins">0</span>%</div>
+        <div class="nutrient">💧 Water: <span id="water">0</span>%</div>
+      </div>
+    </div>
+    
+    <button id="resetBtn" onclick="resetSim()">🔄 Start Over</button>
+    
+    <div class="info">
+      💡 Fun fact: Your stomach makes acid strong enough to dissolve metal! But your body protects itself with a special mucus layer.
+    </div>
+  </div>
+
+  <script>
+    let foodQueue = [];
+    let progress = 0;
+    let energy = 0, protein = 0, vitamins = 0, water = 0;
+    
+    const foodInfo = {
+      '🍎 Apple': { energy: 15, protein: 2, vitamins: 25, water: 20, color: '#e74c3c', time: 4000 },
+      '🍔 Burger': { energy: 30, protein: 25, vitamins: 10, water: 10, color: '#e67e22', time: 6000 },
+      '🥕 Carrot': { energy: 10, protein: 5, vitamins: 30, water: 15, color: '#e67e22', time: 3500 },
+      '🍞 Bread': { energy: 20, protein: 10, vitamins: 5, water: 8, color: '#f39c12', time: 4500 },
+      '🥚 Egg': { energy: 15, protein: 30, vitamins: 10, water: 5, color: '#f1c40f', time: 4000 },
+      '🍌 Banana': { energy: 18, protein: 5, vitamins: 20, water: 15, color: '#f1c40f', time: 3500 },
+      '🥛 Milk': { energy: 12, protein: 15, vitamins: 15, water: 25, color: '#3498db', time: 3500 },
+      '🍬 Candy': { energy: 25, protein: 0, vitamins: 0, water: -5, color: '#9b59b6', time: 3000 }
+    };
+    
+    function eatFood(food, color) {
+      foodQueue.push({ food, color, ...foodInfo[food] });
+      updateDisplay();
+      if (foodQueue.length === 1) processDigestion();
+    }
+    
+    function updateDisplay() {
+      // Update mouth
+      const mouthDiv = document.getElementById('mouth-content');
+      mouthDiv.innerHTML = foodQueue
+        .filter(f => f.stage === 'mouth')
+        .map(f => `<div class="food-item" style="background:${f.color}">${f.food}</div>`)
+        .join('');
+      
+      // Update stomach
+      const stomachDiv = document.getElementById('stomach-content');
+      stomachDiv.innerHTML = foodQueue
+        .filter(f => f.stage === 'stomach')
+        .map(f => `<div class="food-item" style="background:${f.color}">${f.food}</div>`)
+        .join('');
+      
+      // Update intestine
+      const intestineDiv = document.getElementById('intestine-content');
+      intestineDiv.innerHTML = foodQueue
+        .filter(f => f.stage === 'intestine')
+        .map(f => `<div class="food-item" style="background:${f.color}">${f.food}</div>`)
+        .join('');
+      
+      // Update colon
+      const colonDiv = document.getElementById('colon-content');
+      colonDiv.innerHTML = foodQueue
+        .filter(f => f.stage === 'colon')
+        .map(f => `<div class="food-item" style="background:${f.color}">${f.food}</div>`)
+        .join('');
+      
+      // Update progress
+      const totalFood = foodQueue.length;
+      const digestedCount = foodQueue.filter(f => f.digested).length;
+      progress = totalFood > 0 ? (digestedCount / totalFood) * 100 : 0;
+      document.getElementById('progress').style.width = progress + '%';
+      
+      // Update nutrients
+      document.getElementById('energy').textContent = Math.min(energy, 100);
+      document.getElementById('protein').textContent = Math.min(protein, 100);
+      document.getElementById('vitamins').textContent = Math.min(vitamins, 100);
+      document.getElementById('water').textContent = Math.max(0, Math.min(water, 100));
+    }
+    
+    function processDigestion() {
+      if (foodQueue.length === 0) return;
+      
+      const current = foodQueue.find(f => !f.stage);
+      if (!current) {
+        if (foodQueue.every(f => f.digested)) {
+          return; // All done
+        }
+        setTimeout(processDigestion, 500);
+        return;
+      }
+      
+      // Mouth stage - chewing
+      current.stage = 'mouth';
+      updateDisplay();
+      
+      setTimeout(() => {
+        current.stage = 'stomach';
+        updateDisplay();
+        
+        // Stomach stage - acid + churning
+        setTimeout(() => {
+          current.stage = 'intestine';
+          energy += current.energy;
+          protein += current.protein;
+          vitamins += current.vitamins;
+          water += current.water;
+          updateDisplay();
+          
+          // Intestine stage - nutrient absorption
+          setTimeout(() => {
+            current.stage = 'colon';
+            updateDisplay();
+            
+            // Colon stage - water absorption
+            setTimeout(() => {
+              current.digested = true;
+              updateDisplay();
+              
+              // Process next food
+              setTimeout(processDigestion, 300);
+            }, current.time * 0.4);
+          }, current.time * 0.3);
+        }, current.time * 0.3);
+      }, current.time * 0.3);
+    }
+    
+    function resetSim() {
+      foodQueue = [];
+      progress = 0;
+      energy = 0;
+      protein = 0;
+      vitamins = 0;
+      water = 0;
+      updateDisplay();
+    }
+  </script>
+</body>
+</html>
